@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPI OEE Dashboard — FRO MES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<main class="page-body" id="pageBody">
+
+  <div class="grid-3" id="dashGrid">
+
+    <!-- ================= COLUMN 1: Process Order Performance ================= -->
+    <div class="stack">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Process Order Performance</span>
+          <span class="card-badge" id="poBatch"></span>
+        </div>
+        <div class="eyebrow" id="poId" style="font-size:15px; font-weight:800; color:var(--navy-900); letter-spacing:0;"></div>
+
+        <div style="margin-top:10px; background:var(--bg-subtle); border-radius:10px; padding:12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <strong style="font-family:var(--font-display); font-size:14px; color:var(--navy-900);" id="poSku"></strong>
+          </div>
+          <div class="metric-sub" id="poMaterial" style="margin-top:2px;"></div>
+
+          <div style="margin-top:12px;">
+            <label class="eyebrow" style="display:block; margin-bottom:6px;">Operators</label>
+            <select style="width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border); font-weight:700; font-size:12.5px;">
+              <option>FTRI</option><option>ADQI</option><option>YUAB</option>
+            </select>
+            <div style="margin-top:8px;" id="operatorChips"></div>
+          </div>
+        </div>
+
+        <div id="bulletSku" class="bullet"></div>
+        <div id="bulletLine" class="bullet"></div>
+
+        <hr class="divider">
+        <div>
+          <span class="eyebrow">Total Output</span>
+          <div class="metric-big" id="totalOutput">— <small id="totalOutputReject"></small></div>
+          <div class="metric-sub" id="totalOutputMpq"></div>
+          <div class="progress" style="margin-top:8px;"><span id="totalOutputBar" style="width:0%; background:var(--navy-900);"></span></div>
+        </div>
+
+        <hr class="divider">
+        <div>
+          <span class="eyebrow">QA Inspection</span>
+          <div style="display:flex; justify-content:space-between; margin-top:8px;">
+            <div><div class="metric-sub">Sample</div><strong style="font-size:18px; color:var(--navy-900);" id="qaSample"></strong></div>
+            <div><div class="metric-sub">Released</div><strong style="font-size:18px; color:var(--green-600);" id="qaReleased"></strong></div>
+            <div><div class="metric-sub">Reject</div><strong style="font-size:18px; color:var(--red-600);" id="qaReject"></strong></div>
+          </div>
+        </div>
+
+        <div class="timebox-row" style="margin-top:12px;">
+          <div class="timebox"><div class="lbl">Start</div><div class="val" id="elStart"></div></div>
+          <div class="timebox"><div class="lbl">Remaining</div><div class="val" style="color:var(--navy-700);" id="elRemaining"></div></div>
+          <div class="timebox"><div class="lbl">Est. Finish</div><div class="val" id="elFinish"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= COLUMN 2: IDW Process Order ================= -->
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><span class="card-title">📦 IDW Process Order</span></div>
+
+        <div id="idwInner" class="bullet"></div>
+        <div id="idwKarton" class="bullet"></div>
+        <div id="idwPallet" class="bullet"></div>
+
+        <div class="action-tiles" style="margin-top:14px;">
+          <button class="tile-btn tile-blue" onclick="toast('Sample label printed.')">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V4h12v5M6 18h12v-6H6v6ZM6 14h12" stroke="#fff" stroke-width="1.8"/></svg>
+            Print Contoh Label
+          </button>
+          <button class="tile-btn tile-orange" onclick="toast('Test print sent to printer.')">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V4h12v5M4 9h16v6H4V9Zm2 6h12v5H6v-5Z" stroke="#fff" stroke-width="1.8"/></svg>
+            Test Printing
+          </button>
+          <button class="tile-btn tile-darkred" onclick="toast('Label rusak recorded.')">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 2 21h20L12 2Zm0 7v5m0 4h.01" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Label Rusak
+          </button>
+          <button class="tile-btn tile-red" onclick="confirmDeleteCount()">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Delete Count
+          </button>
+        </div>
+
+        <hr class="divider">
+        <div class="kv-row"><span class="k">Output IDW</span><span class="v" id="outputIdw"></span></div>
+        <div class="kv-row"><span class="k">Output OEE</span><span class="v" id="outputOee"></span></div>
+        <div class="kv-row warn"><span class="k">Gap</span><span class="v" id="gapVal"></span></div>
+        <div class="kv-row"><span class="k">Total MPQ</span><span class="v" id="totalMpqVal"></span></div>
+      </div>
+    </div>
+
+    <!-- ================= COLUMN 3: Shift Performance ================= -->
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><span class="card-title">Shift Performance</span></div>
+        <div style="text-align:right;">
+          <span class="eyebrow">Actual Output</span>
+          <div class="metric-big" id="shiftOutput" style="text-align:right;"></div>
+          <div class="metric-sub" id="shiftOutputTarget" style="text-align:right;"></div>
+          <div class="progress" style="margin-top:8px;"><span id="shiftOutputBar" style="background:var(--navy-900);"></span></div>
+        </div>
+
+        <hr class="divider">
+        <div>
+          <span class="eyebrow">QA Inspection</span>
+          <div class="kv-row"><span class="k">Sample</span><span class="v" id="qaSample2"></span></div>
+          <div class="kv-row"><span class="k">Released</span><span class="v" style="color:var(--green-600);" id="qaReleased2"></span></div>
+          <div class="kv-row"><span class="k">Reject</span><span class="v" style="color:var(--red-600);" id="qaReject2"></span></div>
+        </div>
+
+        <hr class="divider">
+        <div id="shiftBulletSku" class="bullet"></div>
+        <div id="shiftBulletLine" class="bullet"></div>
+
+        <hr class="divider">
+        <div class="card-head" style="margin-bottom:8px;">
+          <span class="card-title">Production Line OEE</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="metric-sub" id="toggleLabel">SKU-ON</span>
+            <button class="toggle active" id="oeeToggle" onclick="toggleOeeMode()"></button>
+            <button class="icon-btn ghost" title="Expand detail" onclick="openModal('modalOeeDetail')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <div class="donut" id="oeeDonut" style="--p:84.2%;"><span class="donut-value" id="oeeValue">84.2%</span></div>
+        </div>
+        <div class="donut-legend" style="justify-content:space-between; margin-top:12px;">
+          <div class="item">
+            <span class="lbl">AVA</span><span class="val" id="avaVal"></span>
+            <div class="mini-progress"><span id="avaBar" style="background:var(--blue-600);"></span></div>
+          </div>
+          <div class="item">
+            <span class="lbl">PER</span><span class="val" id="perVal"></span>
+            <div class="mini-progress"><span id="perBar" style="background:var(--green-600);"></span></div>
+          </div>
+          <div class="item">
+            <span class="lbl">QUA</span><span class="val" id="quaVal"></span>
+            <div class="mini-progress"><span id="quaBar" style="background:var(--purple-600);"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- QA Inspection Alert Modal (A2.7) -->
+<div class="modal-overlay" id="modalQa">
+  <div class="modal w-sm">
+    <div class="modal-head">
+      <div>
+        <h2 style="font-size:16px; display:flex; align-items:center; gap:8px; color:var(--yellow-700);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Zm0 6v5m0 4h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          QA Inspection Required
+        </h2>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalQa')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-banner">Production output has reached 35,000 pcs, meeting the QA inspection interval of every 1,000 pcs.</div>
+      <div class="kv-row"><span class="k">Current Inspection Sample</span><span class="v">#35</span></div>
+      <div style="margin-top:14px;">
+        <span class="eyebrow">Inspection Result</span>
+        <div style="display:flex; gap:10px; margin-top:8px;">
+          <button class="btn btn-green" style="flex:1; justify-content:center;" onclick="submitQa('released')">Released</button>
+          <button class="btn btn-red" style="flex:1; justify-content:center;" onclick="submitQa('reject')">Reject</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modalQa')">Cancel</button>
+      <button class="btn btn-navy" onclick="submitQa()">Submit Inspection</button>
+    </div>
+  </div>
+</div>
+
+<!-- OEE Detail per Machine Modal -->
+<div class="modal-overlay" id="modalOeeDetail">
+  <div class="modal w-md">
+    <div class="modal-head">
+      <div><h2>OEE Detail per Machine</h2><div class="sub">Production Line OEE — expanded breakdown</div></div>
+      <button class="modal-close" onclick="closeModal('modalOeeDetail')">&times;</button>
+    </div>
+    <div class="modal-body" id="oeeDetailBody"></div>
+    <div class="modal-foot"><button class="btn btn-navy" onclick="closeModal('modalOeeDetail')">Close</button></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

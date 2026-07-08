@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reject Dashboard — FRO MES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<main class="page-body" id="pageBody">
+  <div class="page-heading">
+    <div>
+      <h1 style="color:var(--red-600);">Production Reject</h1>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="btn btn-outline btn-sm" id="rangeStart">&lsaquo; 2026/03/30 07:00</button>
+      <span style="color:var(--ink-300);">—</span>
+      <button class="btn btn-outline btn-sm" id="rangeEnd">2026/03/30 15:00 &rsaquo;</button>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:280px 1fr; gap:16px;" id="rejectLayout">
+    <div>
+      <div class="eyebrow" style="margin-bottom:10px;">Production Reject KPI</div>
+      <div class="reject-kpi-list" id="kpiList"></div>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom:10px;">Reject Trend</div>
+      <div id="trendList"></div>
+    </div>
+  </div>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/reject.js"></script>
+</body>
+</html>

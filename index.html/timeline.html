@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OEE Timeline & Input Reason — FRO MES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<main class="page-body" id="pageBody">
+  <div class="timeline-toolbar">
+    <h1 style="font-size:16px; letter-spacing:.02em; text-transform:uppercase;">Production Timeline Detail</h1>
+    <div class="timeline-legend">
+      <span class="legend-item"><span class="legend-swatch run"></span>Run</span>
+      <span class="legend-item"><span class="legend-swatch planned"></span>Planned Down</span>
+      <span class="legend-item"><span class="legend-swatch down"></span>Down</span>
+      <span class="legend-item"><span class="legend-swatch speed"></span>Speed Loss</span>
+      <span class="legend-item"><span class="legend-swatch minor"></span>Minor Stop</span>
+    </div>
+    <div class="timeline-actions">
+      <button class="btn btn-red" onclick="openDowntimeOverview()">Input Downtime</button>
+      <button class="btn btn-yellow" onclick="openDowntimeModal('minor')">Input Minor Stops</button>
+      <button class="btn btn-yellow" onclick="openDowntimeModal('speed')">Input Speed Loss</button>
+      <button class="btn btn-navy" onclick="openRejectModal()">Input Scrap</button>
+    </div>
+  </div>
+
+  <div class="timeline-grid" id="timelineGrid" style="position:relative;"></div>
+  <div class="tooltip-card" id="hoverTooltip"></div>
+</main>
+
+<!-- ============ Downtime Overview (Uncommented / Planned) ============ -->
+<div class="modal-overlay" id="modalOverview">
+  <div class="modal w-lg">
+    <div class="modal-head">
+      <div>
+        <h2>Downtime Overview</h2>
+        <div class="modal-alert" style="margin-top:8px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Zm0 6v5m0 4h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Action Required: 3 downtime events require classification
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modalOverview')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs" id="overviewTabs">
+        <button class="tab-btn active" data-tab="uncommented" onclick="setOverviewTab('uncommented')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Z" stroke="currentColor" stroke-width="2"/></svg>
+          Uncommented
+        </button>
+        <button class="tab-btn" data-tab="planned" onclick="setOverviewTab('planned')">Planned</button>
+      </div>
+      <div id="overviewList" style="margin-top:16px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Edit Downtime / Minor Stop / Speed Loss Modal ============ -->
+<div class="modal-overlay" id="modalDowntime">
+  <div class="modal w-xl">
+    <div class="modal-head">
+      <div>
+        <h2 id="dtTitle">Edit Downtime</h2>
+        <div class="sub">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2"/></svg>
+          <span id="dtTimeRange">10:46 AM - 11:00 AM · 14 mins duration</span>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <span class="chip red" id="dtBadge">Downtime</span>
+        <button class="modal-close" onclick="closeModal('modalDowntime')">&times;</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="field search-input" style="margin-bottom:16px;">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4-4" stroke="currentColor" stroke-width="2"/></svg>
+        <input type="text" placeholder="Search downtime reason…">
+      </div>
+      <div class="two-col-form">
+        <div>
+          <div class="form-col-title">Categories</div>
+          <div class="cat-list" id="dtCategories"></div>
+          <div style="margin-top:18px;">
+            <div class="form-col-title">Machine</div>
+            <div class="machine-pills" id="dtMachines"></div>
+          </div>
+        </div>
+        <div>
+          <div class="form-col-title" id="dtReasonsTitle">Reasons: Breakdown</div>
+          <div id="dtReasons"></div>
+          <div style="margin-top:16px;">
+            <div class="form-col-title">Time Range</div>
+            <div style="display:flex; gap:10px;">
+              <div class="field" style="flex:1;"><label>Start Time</label><input type="text" value="10:46" disabled></div>
+              <div class="field" style="flex:1;"><label>End Time</label><input type="text" value="11:00"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="form-col-title">Cause List</div>
+          <div id="dtCauseList"></div>
+          <button class="add-cause-btn" onclick="toast('New cause added to list.')">+ Add Cause</button>
+          <div class="status-block">
+            <div class="row"><span class="lbl">Classification Status</span><span class="chip green">✓ Fully Classified</span></div>
+            <div class="progress"><span style="width:100%; background:var(--green-600);"></span></div>
+            <div class="metric-sub" style="margin-top:6px;">Connect Time: 14 / 14 min</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:18px;">
+        <div class="form-col-title">Notes</div>
+        <textarea class="textarea" placeholder="Add investigation notes, root cause analysis, corrective actions, or operator comments…"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modalDowntime')">Cancel</button>
+      <button class="btn btn-navy" onclick="saveClassification('downtime')">Save Classification</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Edit Reject Modal ============ -->
+<div class="modal-overlay" id="modalReject">
+  <div class="modal w-xl">
+    <div class="modal-head">
+      <div>
+        <h2>Edit Reject</h2>
+        <div class="sub">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2"/></svg>
+          10:46 AM · 280 pcs
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <span class="chip red">Reject</span>
+        <button class="modal-close" onclick="closeModal('modalReject')">&times;</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="field search-input" style="margin-bottom:16px;">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m21 21-4-4" stroke="currentColor" stroke-width="2"/></svg>
+        <input type="text" placeholder="Search reject reason…">
+      </div>
+      <div class="two-col-form">
+        <div>
+          <div class="form-col-title">Categories</div>
+          <div class="cat-list" id="rjCategories"></div>
+          <div style="margin-top:18px;">
+            <div class="form-col-title">Machine</div>
+            <div class="machine-pills" id="rjMachines"></div>
+          </div>
+        </div>
+        <div>
+          <div class="form-col-title" id="rjReasonsTitle">Reasons: Process</div>
+          <div id="rjReasons"></div>
+          <div style="margin-top:16px;">
+            <div class="form-col-title">Quantity (pcs)</div>
+            <div class="field"><label>Total Quantity</label><input type="number" value="280"></div>
+          </div>
+        </div>
+        <div>
+          <div class="form-col-title">Reject List</div>
+          <div id="rjCauseList"></div>
+          <button class="add-cause-btn" onclick="toast('New cause added to list.')">+ Add Cause</button>
+          <div class="status-block">
+            <div class="row"><span class="lbl">Classification Status</span><span class="chip green">✓ Reject Classified</span></div>
+            <div class="progress"><span style="width:100%; background:var(--green-600);"></span></div>
+            <div class="metric-sub" style="margin-top:6px;">Covered Quantity: 280 / 280 pcs</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:18px;">
+        <div class="form-col-title">Notes</div>
+        <textarea class="textarea" placeholder="Add investigation notes, root cause analysis, corrective actions, or operator comments…"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modalReject')">Cancel</button>
+      <button class="btn btn-navy" onclick="saveClassification('reject')">Save Classification</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/timeline.js"></script>
+</body>
+</html>

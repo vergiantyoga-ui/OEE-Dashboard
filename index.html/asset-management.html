@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asset Run Rate — FRO MES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<main class="page-body" id="pageBody">
+  <div class="page-heading">
+    <div>
+      <div class="breadcrumb">Master Data<span class="sep">/</span><span class="current">Asset Management</span></div>
+      <h1>Master Data Run Rate Mesin</h1>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="toast('Ad-hoc sync triggered with SAP S/4 HANA.')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0 0 12.9 2.7M19 9A7 7 0 0 0 6.1 6.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Sync
+    </button>
+  </div>
+
+  <div class="readonly-banner" id="roBanner" style="display:none;">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>
+    View-only for the Leader role — this master data updates daily from SAP, with an ad-hoc Sync option.
+  </div>
+
+  <div class="asset-layout">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">Asset Hierarchy</div>
+      <div class="asset-tree" id="assetTree"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;">Configuration</div>
+      <div class="config-grid">
+        <div class="field"><label>Name</label><input type="text" id="cfgName" disabled></div>
+        <div class="field"><label>Operation</label>
+          <select id="cfgOperation" disabled><option>SEQ</option><option>OR</option></select>
+        </div>
+        <div class="field"><label>Weightage</label><input type="number" id="cfgWeightage" disabled></div>
+      </div>
+
+      <div class="card-title" style="margin-bottom:10px;">Child Processes</div>
+      <table class="mini-table" style="margin-bottom:20px;">
+        <thead><tr><th>Machine</th><th>Std Run Rate</th><th>Weightage</th></tr></thead>
+        <tbody id="childProcessBody"></tbody>
+      </table>
+
+      <div class="card-title" style="margin-bottom:10px;">Representative Asset</div>
+      <div id="representativeAsset"></div>
+
+      <div style="display:flex; justify-content:flex-end; margin-top:20px;">
+        <button class="btn btn-navy" id="saveBtn" onclick="toast('Master data run rate saved.')">Save</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/asset.js"></script>
+</body>
+</html>
